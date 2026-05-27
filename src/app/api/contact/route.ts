@@ -47,20 +47,23 @@ export async function POST(req: Request) {
 
   const { name, email, mobile, message } = parsed.data;
   const payload = {
-    tenantId: env.TENANT_ID,
+    tenant: Number(env.TENANT_ID) || 40,
     name,
     email,
     mobile,
     message,
+    custom_data: {},
     meta: {
       ua: req.headers.get('user-agent'),
       timestamp: new Date().toISOString()
     }
   };
 
-  /*
+  const apiBase = env.RAISUITE_API_BASE.replace(/\/+$/, '');
+  const endpoint = `${apiBase}/enquiries/`;
+
   try {
-    const upstream = await fetch(`${env.RAISUITE_API_BASE}/enquiry`, {
+    const upstream = await fetch(endpoint, {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
@@ -70,14 +73,14 @@ export async function POST(req: Request) {
     });
 
     if (!upstream.ok) {
-      return NextResponse.json({ error: 'Upstream error' }, { status: 502 });
+      const errorText = await upstream.text().catch(() => upstream.statusText || 'Unknown error');
+      return NextResponse.json({ error: 'Upstream error', details: errorText }, { status: 502 });
     }
-  } catch {
-    return NextResponse.json({ error: 'Network error' }, { status: 502 });
+
+    const responseJson = await upstream.json().catch(() => null);
+    return NextResponse.json({ status: 'ok', data: responseJson }, { status: 200 });
+  } catch (err) {
+    const message = err instanceof Error ? err.message : 'Network error';
+    return NextResponse.json({ error: message }, { status: 502 });
   }
-  */
-
-  console.log('[contact] Received enquiry', payload);
-
-  return NextResponse.json({ status: 'ok' }, { status: 200 });
 }
