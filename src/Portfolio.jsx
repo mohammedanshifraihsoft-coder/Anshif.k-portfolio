@@ -105,7 +105,7 @@ export default function Portfolio() {
             <a key={n} href={`#${n.toLowerCase()}`} className="nav-a">{n}</a>
           ))}
         </nav>
-        <a href="#contact" className="nav-cta">Hire Me ✦</a>
+        <a href="#contact" className="nav-cta">Hire Me </a>
         <button className="menu-btn" onClick={() => setMenuOpen(o => !o)} aria-label="menu">
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
             {menuOpen
@@ -192,7 +192,7 @@ export default function Portfolio() {
               />
               <div className="about-img-overlay" />
               <div className="about-img-tag">
-                <span className="about-img-tag-val">2+</span>
+                <span className="about-img-tag-val">1+</span>
                 <span className="about-img-tag-lbl">Years coding</span>
               </div>
             </div>
