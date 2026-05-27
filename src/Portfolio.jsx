@@ -170,7 +170,6 @@ export default function Portfolio() {
             <a key={n} href={`#${n.toLowerCase()}`} className="nav-a">{n}</a>
           ))}
         </nav>
-        <a href="#contact" className="nav-cta">Hire Me </a>
         <button className="menu-btn" onClick={() => setMenuOpen(o => !o)} aria-label="menu">
           <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
             {menuOpen
