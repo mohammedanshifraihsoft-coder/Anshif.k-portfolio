@@ -53,6 +53,14 @@ export default function Portfolio() {
   const [roleIdx,  setRoleIdx]    = useState(0);
   const [charIdx,  setCharIdx]    = useState(0);
   const [deleting, setDeleting]   = useState(false);
+  const [contactName, setContactName] = useState("");
+  const [contactEmail, setContactEmail] = useState("");
+  const [contactMobile, setContactMobile] = useState("");
+  const [contactMessage, setContactMessage] = useState("");
+  const [contactStatus, setContactStatus] = useState("idle");
+  const [contactError, setContactError] = useState("");
+  const [contactSubmitting, setContactSubmitting] = useState(false);
+  const [showSuccessPopup, setShowSuccessPopup] = useState(false);
   const dotRef  = useRef(null);
   const ringRef = useRef(null);
 
@@ -90,12 +98,69 @@ export default function Portfolio() {
     return () => clearTimeout(t);
   }, [charIdx, deleting, roleIdx]);
 
+  async function handleContactSubmit(e) {
+    e.preventDefault();
+    if (contactSubmitting) return;
+
+    setContactSubmitting(true);
+    setContactStatus('idle');
+    setContactError('');
+
+    try {
+      const res = await fetch('https://staging-api.raihsuite.com/v1/crm/enquiries/', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          tenant: 40,
+          name: contactName,
+          email: contactEmail,
+          mobile: contactMobile,
+          phone: null,
+          message: contactMessage,
+          custom_data: {},
+        }),
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => null);
+        setContactStatus('error');
+        setContactError(data?.error || 'Unable to submit form.');
+      } else {
+        setContactStatus('success');
+        setContactName('');
+        setContactEmail('');
+        setContactMobile('');
+        setContactMessage('');
+        setShowSuccessPopup(true);
+      }
+    } catch (err) {
+      setContactStatus('error');
+      setContactError(err instanceof Error ? err.message : 'Network error');
+    } finally {
+      setContactSubmitting(false);
+    }
+  }
+
+  useEffect(() => {
+    if (!showSuccessPopup) return;
+    const timer = setTimeout(() => setShowSuccessPopup(false), 3500);
+    return () => clearTimeout(timer);
+  }, [showSuccessPopup]);
+
   return (
     <>
       {/* Noise + Cursor */}
       <div className="noise" />
       <div className="cursor-dot" ref={dotRef} />
       <div className="cursor-ring" ref={ringRef} />
+      {showSuccessPopup && (
+        <div className="success-popup">
+          <strong className="success-popup-title">Message sent!</strong>
+          <p className="success-popup-text">Your enquiry was submitted successfully.</p>
+        </div>
+      )}
 
       {/* ── NAVBAR ── */}
       <header className={`navbar${scrolled ? " scrolled" : ""}`}>
@@ -323,26 +388,62 @@ export default function Portfolio() {
               </div>
             </div>
 
-            <form className="contact-form" onSubmit={e => e.preventDefault()}>
+            <form className="contact-form" onSubmit={handleContactSubmit}>
+              {contactStatus === 'success' && (
+                <div className="form-alert success">Message sent successfully.</div>
+              )}
+              {contactStatus === 'error' && (
+                <div className="form-alert error">{contactError || 'Failed to send message.'}</div>
+              )}
               <div className="form-row">
                 <div className="form-group">
                   <label className="form-label">Name</label>
-                  <input className="form-input" type="text" placeholder="Your name" />
+                  <input
+                    className="form-input"
+                    type="text"
+                    placeholder="Your name"
+                    value={contactName}
+                    onChange={e => setContactName(e.target.value)}
+                    required
+                  />
                 </div>
                 <div className="form-group">
                   <label className="form-label">Email</label>
-                  <input className="form-input" type="email" placeholder="your@email.com" />
+                  <input
+                    className="form-input"
+                    type="email"
+                    placeholder="your@email.com"
+                    value={contactEmail}
+                    onChange={e => setContactEmail(e.target.value)}
+                    required
+                  />
                 </div>
               </div>
               <div className="form-group">
                 <label className="form-label">Mobile</label>
-                <input className="form-input" type="tel" placeholder="+91 9539414986" />
+                <input
+                  className="form-input"
+                  type="tel"
+                  placeholder="+91 9539414986"
+                  value={contactMobile}
+                  onChange={e => setContactMobile(e.target.value)}
+                  required
+                />
               </div>
               <div className="form-group">
                 <label className="form-label">Message</label>
-                <textarea className="form-input" rows={5} placeholder="Tell me about your project..." />
+                <textarea
+                  className="form-input"
+                  rows={5}
+                  placeholder="Tell me about your project..."
+                  value={contactMessage}
+                  onChange={e => setContactMessage(e.target.value)}
+                  required
+                />
               </div>
-              <button type="submit" className="form-submit">Send Message </button>
+              <button type="submit" className="form-submit" disabled={contactSubmitting}>
+                {contactSubmitting ? 'Sending…' : 'Send Message'}
+              </button>
             </form>
           </div>
         </div>
