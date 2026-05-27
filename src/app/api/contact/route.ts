@@ -8,6 +8,7 @@ export const runtime = 'edge';
 const ContactSchema = z.object({
   name: z.string().min(2).max(200),
   email: z.string().email(),
+  mobile: z.string().regex(/^[\d\s\+\-\(\)]{10,}$/),
   message: z.string().min(10).max(5000)
 });
 
@@ -44,11 +45,12 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'Captcha failed' }, { status: 403 });
   }
 
-  const { name, email, message } = parsed.data;
+  const { name, email, mobile, message } = parsed.data;
   const payload = {
     tenantId: env.TENANT_ID,
     name,
     email,
+    mobile,
     message,
     meta: {
       ua: req.headers.get('user-agent'),

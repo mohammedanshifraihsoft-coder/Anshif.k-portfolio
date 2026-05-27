@@ -12,6 +12,7 @@ import { useState } from 'react';
 const ContactSchema = z.object({
   name: z.string().min(2, 'Name is too short'),
   email: z.string().email('Invalid email'),
+  mobile: z.string().regex(/^[\d\s\+\-\(\)]{10,}$/, 'Invalid mobile number'),
   message: z.string().min(10, 'Message must be at least 10 characters')
 });
 
@@ -23,7 +24,7 @@ export default function ContactPage() {
 
   const form = useForm<ContactValues>({
     resolver: zodResolver(ContactSchema),
-    defaultValues: { name: '', email: '', message: '' }
+    defaultValues: { name: '', email: '', mobile: '', message: '' }
   });
 
   async function onSubmit(values: ContactValues) {
@@ -73,6 +74,13 @@ export default function ContactPage() {
           type="email"
           {...form.register('email')}
           error={form.formState.errors.email?.message}
+        />
+        <TextField
+          label="Mobile Number"
+          type="tel"
+          placeholder="+1 (555) 123-4567"
+          {...form.register('mobile')}
+          error={form.formState.errors.mobile?.message}
         />
         <TextArea
           label="Message"
